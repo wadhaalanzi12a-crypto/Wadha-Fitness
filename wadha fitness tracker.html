@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+  <title>Wadha's Fitness Tracker — SMA FIT</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.5/babel.min.js"></script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { background: #F0EBE3; }
+    input { outline: none; }
+    button { outline: none; }
+    ::-webkit-scrollbar { width: 4px; height: 4px; }
+    ::-webkit-scrollbar-track { background: #F0EBE3; }
+    ::-webkit-scrollbar-thumb { background: #8B6355; border-radius: 4px; }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+  <script type="text/babel">
+    const { useState } = React;
+
+
+const BROWN = "#5C3D2E";
+const BROWN_MED = "#8B6355";
+const BEIGE = "#F0EBE3";
+const BEIGE_DARK = "#E0D5C8";
+const WHITE = "#FDFAF7";
+const GREEN = "#4CAF50";
+const RED = "#E57373";
+
+const workoutDays = [
+  {
+    id: 1,
+    title: "Glutes Focused",
+    titleAr: "أرداف",
+    emoji: "🍑",
+    color: "#8B6355",
+    exercises: [
+      { name: "Glute Bridge", note: "تثبتين ثانيتين فوق — بار أو دمبل", sets: 4, reps: "8-10" },
+      { name: "Hip Thrust B Stance", note: "لكل جهه", sets: 3, reps: "8-10" },
+      { name: "Step Ups", note: "لكل جهه", sets: 3, reps: "8-10" },
+      { name: "Sumo DB", note: "تستخدمين الدمبل", sets: 4, reps: "8-10" },
+      { name: "Hip Abduction", note: "", sets: 3, reps: "8-10" },
+    ],
+    warmup: ["Hip Circles", "Leg Swing Side", "Leg Swing Front", "Walking Sweeps", "Squat"],
+    stretch: ["Standing Hamstring", "Standing Toe Touch", "Deep Glute Stretch", "Standing Quadricep", "Seated Hamstring"],
+  },
+  {
+    id: 2,
+    title: "Full Upper Body",
+    titleAr: "الجزء العلوي",
+    emoji: "💪",
+    color: "#5C3D2E",
+    exercises: [
+      { name: "One Arm Dumbbell Rows", note: "لكل جهه", sets: 3, reps: "8-12" },
+      { name: "Incline DB Press", note: "", sets: 3, reps: "8-12" },
+      { name: "Plate Front Raise", note: "", sets: 3, reps: "8-12" },
+      { name: "Triceps Push Down", note: "", sets: 3, reps: "8-12" },
+      { name: "Face Pull", note: "", sets: 3, reps: "8-12" },
+      { name: "In and Out", note: "", sets: 3, reps: "10-15" },
+    ],
+    warmup: ["Shoulders Rolls", "Torso Twists", "Arm Circles", "Cross Body Swing", "Shoulder Dislocation"],
+    stretch: ["Back Stretch", "Cat Cow", "Abs Stretch", "Deltoids Stretch", "Triceps Stretch"],
+  },
+  {
+    id: 3,
+    title: "Lower Body + Core",
+    titleAr: "الجزء السفلي + كور",
+    emoji: "🦵",
+    color: "#8B6355",
+    exercises: [
+      { name: "Goblet Squat", note: "", sets: 3, reps: "10" },
+      { name: "Dumbbell Curtsy Lunge", note: "لكل جهه", sets: 3, reps: "8-10" },
+      { name: "Frog Bridge", note: "", sets: 4, reps: "8-10" },
+      { name: "KAS", note: "مدى حركي أقصر من الهب ثرست", sets: 3, reps: "8-10" },
+      { name: "Leg Extension", note: "", sets: 3, reps: "8-10" },
+      { name: "Dead Bug", note: "كور", sets: 3, reps: "20" },
+      { name: "Bird Dog", note: "كور", sets: 3, reps: "20" },
+    ],
+    warmup: ["Hip Circles", "Leg Swing Side", "Leg Swing Front", "Walking Sweeps", "Squat"],
+    stretch: ["Standing Hamstring", "Standing Toe Touch", "Deep Glute Stretch", "Standing Quadricep", "Seated Hamstring"],
+  },
+  {
+    id: 4,
+    title: "Core + Cardio",
+    titleAr: "كور + كارديو",
+    emoji: "🔥",
+    color: "#5C3D2E",
+    exercises: [
+      { name: "In and Out", note: "", sets: 2, reps: "12-15" },
+      { name: "Leg Raise", note: "يدك تحت القلوتس", sets: 2, reps: "12-15" },
+      { name: "Dead Bug", note: "", sets: 2, reps: "20" },
+      { name: "Bird Dog", note: "", sets: 2, reps: "20" },
+      { name: "Plank", note: "", sets: 2, reps: "30-45 ثانية" },
+    ],
+    warmup: ["Shoulders Rolls", "Torso Twists", "Arm Circles", "Cross Body Swing", "Shoulder Dislocation"],
+    stretch: ["Back Stretch", "Cat Cow", "Abs Stretch", "Deltoids Stretch", "Triceps Stretch"],
+  },
+];
+
+const meals = [
+  {
+    id: "breakfast",
+    title: "الفطور",
+    titleEn: "Breakfast",
+    emoji: "🌅",
+    options: [
+      { label: "الاختيار الأول", items: "40g شوفان + بيضتين كاملتين", cal: 250, carb: 35, fat: 5, prot: 27 },
+      { label: "الاختيار الثاني", items: "1-2 توست/تورتيلا + بيضتين أو 100g فول/حمص (بدون زيت)", cal: 200, carb: 27, fat: 3, prot: 10 },
+    ],
+  },
+  {
+    id: "snack1",
+    title: "سناك الأول",
+    titleEn: "Snack 1",
+    emoji: "🍎",
+    options: [
+      { label: "فاكهة", items: "تفاحة / بطيخ 200g / مانقا — فاكهتك المفضلة", cal: 90, carb: 25, fat: 0, prot: 1 },
+    ],
+  },
+  {
+    id: "postworkout",
+    title: "بعد التمرين",
+    titleEn: "Post Workout",
+    emoji: "💊",
+    options: [
+      { label: "بروتين", items: "سكوب بروتين واحد", cal: 120, carb: 2, fat: 2, prot: 25 },
+    ],
+  },
+  {
+    id: "lunch",
+    title: "الغداء",
+    titleEn: "Lunch",
+    emoji: "🍽️",
+    options: [
+      { label: "البروتين", items: "150g صدور دجاج / لحم / سمك / سالمون / جمبري / تونة (بالمويه والملح)", cal: 200, carb: 0, fat: 2, prot: 45 },
+      { label: "الكارب", items: "200g بطاطس/بطاطا حلوة (Raw) أو 100g رز أو مكرونة (خالي من الغلوتين)", cal: 200, carb: 35, fat: 1, prot: 5 },
+      { label: "السلطة", items: "خس، جرجير، بقدونس، خيار — حرة الاختيار", cal: 50, carb: 10, fat: 0, prot: 0 },
+    ],
+  },
+  {
+    id: "snack2",
+    title: "سناك الثاني",
+    titleEn: "Snack 2",
+    emoji: "🍿",
+    options: [
+      { label: "سناك صحي", items: "كعك الارز + 20g نوتيلا بديل / شيبس صحي / فشار قليل الدسم", cal: 200, carb: 20, fat: 8, prot: 10 },
+    ],
+  },
+  {
+    id: "bedtime",
+    title: "قبل النوم",
+    titleEn: "Before Sleep",
+    emoji: "🌙",
+    options: [
+      { label: "زبادي", items: "زبادي يوناني قليل الدسم — ساده أو نكهتك المفضلة", cal: 150, carb: 16, fat: 4, prot: 16 },
+    ],
+  },
+];
+
+function generateWeeks(n = 8) {
+  return Array.from({ length: n }, (_, i) => ({
+    week: i + 1,
+    date: "",
+    days: { 1: null, 2: null, 3: null, 4: null },
+    weight: "",
+    notes: "",
+  }));
+}
+
+const STORAGE_KEY = "wadha_fitness_v1";
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch { return null; }
+}
+function saveState(s) {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(s)); } catch {}
+}
+
+function App() {
+  const saved = loadState();
+  const [tab, setTab] = useState("home");
+  const [activeDay, setActiveDay] = useState(null);
+  const [activeMealDay, setActiveMealDay] = useState(null);
+  const [weeks, setWeeks] = useState(saved?.weeks || generateWeeks());
+  const [workoutLogs, setWorkoutLogs] = useState(saved?.workoutLogs || {});
+  const [mealLogs, setMealLogs] = useState(saved?.mealLogs || {});
+  const [measurements, setMeasurements] = useState(saved?.measurements || generateWeeks(12).map(w => ({ ...w, waist: "", hip: "", thigh: "", arm: "" })));
+  const [showStretch, setShowStretch] = useState(false);
+  const [showWarmup, setShowWarmup] = useState(false);
+
+  const persist = (patch) => {
+    const next = { weeks, workoutLogs, mealLogs, measurements, ...patch };
+    saveState(next);
+  };
+
+  const updateWeek = (i, field, val) => {
+    const w = weeks.map((wk, idx) => idx === i ? { ...wk, [field]: val } : wk);
+    setWeeks(w); persist({ weeks: w });
+  };
+  const toggleDay = (weekIdx, dayId) => {
+    const wk = { ...weeks[weekIdx] };
+    const cur = wk.days[dayId];
+    wk.days = { ...wk.days, [dayId]: cur === true ? false : cur === false ? null : true };
+    const w = weeks.map((wki, i) => i === weekIdx ? wk : wki);
+    setWeeks(w); persist({ weeks: w });
+  };
+
+  const getLog = (dayId, exIdx, setIdx) => workoutLogs[`${dayId}-${exIdx}-${setIdx}`] || "";
+  const setLog = (dayId, exIdx, setIdx, val) => {
+    const wl = { ...workoutLogs, [`${dayId}-${exIdx}-${setIdx}`]: val };
+    setWorkoutLogs(wl); persist({ workoutLogs: wl });
+  };
+
+  const getMealLog = (dateKey, mealId, optIdx) => mealLogs[`${dateKey}-${mealId}-${optIdx}`] || false;
+  const toggleMeal = (dateKey, mealId, optIdx) => {
+    const key = `${dateKey}-${mealId}-${optIdx}`;
+    const ml = { ...mealLogs, [key]: !mealLogs[key] };
+    setMealLogs(ml); persist({ mealLogs: ml });
+  };
+
+  const updateMeasurement = (i, field, val) => {
+    const m = measurements.map((mi, idx) => idx === i ? { ...mi, [field]: val } : mi);
+    setMeasurements(m); persist({ measurements: m });
+  };
+
+  const totalCompleted = weeks.reduce((acc, wk) => acc + Object.values(wk.days).filter(v => v === true).length, 0);
+  const totalPossible = weeks.length * 4;
+
+  const today = new Date().toLocaleDateString("ar-SA");
+
+  const styles = {
+    app: { minHeight: "100vh", background: BEIGE, fontFamily: "'Georgia', serif", color: BROWN, direction: "rtl" },
+    header: { background: BROWN, color: WHITE, padding: "20px 24px 0", position: "sticky", top: 0, zIndex: 100, boxShadow: "0 2px 20px rgba(92,61,46,0.3)" },
+    logo: { fontSize: 22, fontWeight: "bold", letterSpacing: 1, marginBottom: 4 },
+    logoSub: { fontSize: 11, opacity: 0.7, letterSpacing: 3, textTransform: "uppercase" },
+    tabs: { display: "flex", gap: 0, marginTop: 16, overflowX: "auto" },
+    tab: (active) => ({ padding: "10px 18px", fontSize: 13, cursor: "pointer", border: "none", background: active ? WHITE : "transparent", color: active ? BROWN : "rgba(255,255,255,0.75)", fontFamily: "Georgia, serif", borderRadius: "8px 8px 0 0", fontWeight: active ? "bold" : "normal", whiteSpace: "nowrap", transition: "all 0.2s" }),
+    body: { padding: "20px 16px", maxWidth: 700, margin: "0 auto" },
+    card: { background: WHITE, borderRadius: 16, padding: 20, marginBottom: 16, boxShadow: "0 2px 12px rgba(92,61,46,0.08)" },
+    sectionTitle: { fontSize: 20, fontWeight: "bold", color: BROWN, marginBottom: 16, display: "flex", alignItems: "center", gap: 10 },
+    dayCard: (color) => ({ background: color, borderRadius: 14, padding: "16px 20px", color: WHITE, cursor: "pointer", marginBottom: 12, display: "flex", justifyContent: "space-between", alignItems: "center", transition: "transform 0.15s, box-shadow 0.15s", boxShadow: "0 4px 16px rgba(92,61,46,0.2)" }),
+    dayTitle: { fontSize: 17, fontWeight: "bold" },
+    daySubtitle: { fontSize: 13, opacity: 0.85, marginTop: 2 },
+    exerciseRow: { borderBottom: `1px solid ${BEIGE_DARK}`, paddingBottom: 14, marginBottom: 14 },
+    exName: { fontSize: 15, fontWeight: "bold", color: BROWN, marginBottom: 2 },
+    exNote: { fontSize: 12, color: BROWN_MED, marginBottom: 8 },
+    exMeta: { fontSize: 12, color: BROWN_MED, marginBottom: 8, display: "flex", gap: 16 },
+    setsRow: { display: "flex", gap: 8, flexWrap: "wrap" },
+    setInput: { width: 60, padding: "6px 8px", border: `1.5px solid ${BEIGE_DARK}`, borderRadius: 8, fontSize: 13, textAlign: "center", color: BROWN, background: BEIGE, fontFamily: "Georgia, serif" },
+    setLabel: { fontSize: 11, color: BROWN_MED, textAlign: "center", marginTop: 3 },
+    backBtn: { background: "none", border: "none", color: BROWN_MED, fontSize: 13, cursor: "pointer", marginBottom: 12, display: "flex", alignItems: "center", gap: 6 },
+    pillBtn: (active, col) => ({ padding: "8px 18px", borderRadius: 20, border: `1.5px solid ${col || BROWN_MED}`, background: active ? (col || BROWN) : "transparent", color: active ? WHITE : (col || BROWN), fontSize: 12, cursor: "pointer", fontFamily: "Georgia, serif", transition: "all 0.2s" }),
+    toggleSection: { background: BEIGE, borderRadius: 10, padding: "10px 14px", marginBottom: 10, cursor: "pointer", display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: 13, color: BROWN_MED, fontWeight: "bold" },
+    mealCard: { borderRadius: 14, overflow: "hidden", marginBottom: 12, boxShadow: "0 2px 10px rgba(92,61,46,0.08)" },
+    mealHeader: { background: BROWN, color: WHITE, padding: "12px 18px", display: "flex", justifyContent: "space-between", alignItems: "center" },
+    mealBody: { background: WHITE, padding: "14px 18px" },
+    optionRow: { display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 12, paddingBottom: 12, borderBottom: `1px solid ${BEIGE_DARK}` },
+    macroChip: (color) => ({ background: color, borderRadius: 6, padding: "3px 8px", fontSize: 11, color: WHITE, fontWeight: "bold" }),
+    weekRow: { display: "flex", gap: 8, alignItems: "center", padding: "10px 0", borderBottom: `1px solid ${BEIGE_DARK}` },
+    dayDot: (status) => ({ width: 32, height: 32, borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 14, cursor: "pointer", border: `2px solid ${status === true ? GREEN : status === false ? RED : BEIGE_DARK}`, background: status === true ? "#E8F5E9" : status === false ? "#FFEBEE" : BEIGE, transition: "all 0.2s", flexShrink: 0 }),
+    input: { padding: "6px 10px", border: `1.5px solid ${BEIGE_DARK}`, borderRadius: 8, fontSize: 12, color: BROWN, background: BEIGE, fontFamily: "Georgia, serif", width: "100%" },
+    statBox: { background: WHITE, borderRadius: 12, padding: "14px 18px", textAlign: "center", flex: 1 },
+    statNum: { fontSize: 28, fontWeight: "bold", color: BROWN },
+    statLabel: { fontSize: 11, color: BROWN_MED, marginTop: 2 },
+    measureRow: { display: "grid", gridTemplateColumns: "1fr 1fr 1fr 1fr 1fr 1fr", gap: 6, alignItems: "center", padding: "8px 0", borderBottom: `1px solid ${BEIGE_DARK}` },
+    badge: (col) => ({ background: col, color: WHITE, borderRadius: 6, padding: "2px 8px", fontSize: 11, fontWeight: "bold", display: "inline-block" }),
+  };
+
+  if (activeDay !== null) {
+    const day = workoutDays[activeDay];
+    return (
+      <div style={styles.app}>
+        <div style={{ background: day.color, color: WHITE, padding: "20px 20px 16px", position: "sticky", top: 0, zIndex: 100 }}>
+          <button style={{ ...styles.backBtn, color: "rgba(255,255,255,0.8)" }} onClick={() => setActiveDay(null)}>← رجوع</button>
+          <div style={{ fontSize: 22, fontWeight: "bold" }}>{day.emoji} {day.title}</div>
+          <div style={{ fontSize: 14, opacity: 0.8 }}>{day.titleAr}</div>
+        </div>
+        <div style={styles.body}>
+          <div style={styles.card}>
+            <div onClick={() => setShowWarmup(!showWarmup)} style={styles.toggleSection}>
+              <span>🔥 الإطالات الحركية (قبل التمرين)</span>
+              <span>{showWarmup ? "▲" : "▼"}</span>
+            </div>
+            {showWarmup && (
+              <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginBottom: 8 }}>
+                {day.warmup.map((w, i) => (
+                  <span key={i} style={{ background: BEIGE_DARK, color: BROWN, borderRadius: 20, padding: "5px 14px", fontSize: 12 }}>{w}</span>
+                ))}
+              </div>
+            )}
+            <div style={{ fontSize: 11, color: BROWN_MED }}>كل حركة: ١٠ يمين ١٠ يسار، مرة واحدة</div>
+          </div>
+
+          <div style={styles.card}>
+            <div style={{ ...styles.sectionTitle, fontSize: 17, marginBottom: 20 }}>💪 التمارين</div>
+            {day.exercises.map((ex, exIdx) => (
+              <div key={exIdx} style={styles.exerciseRow}>
+                <div style={styles.exName}>{ex.name}</div>
+                {ex.note && <div style={styles.exNote}>📌 {ex.note}</div>}
+                <div style={styles.exMeta}>
+                  <span>🔄 {ex.sets} جولات</span>
+                  <span>💯 {ex.reps} عدة</span>
+                </div>
+                <div style={styles.setsRow}>
+                  {Array.from({ length: ex.sets }).map((_, setIdx) => (
+                    <div key={setIdx} style={{ textAlign: "center" }}>
+                      <input
+                        style={styles.setInput}
+                        placeholder="kg"
+                        value={getLog(day.id, exIdx, setIdx)}
+                        onChange={e => setLog(day.id, exIdx, setIdx, e.target.value)}
+                      />
+                      <div style={styles.setLabel}>جولة {setIdx + 1}</div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <div style={styles.card}>
+            <div onClick={() => setShowStretch(!showStretch)} style={styles.toggleSection}>
+              <span>🧘 الإطالات الثابتة (بعد التمرين)</span>
+              <span>{showStretch ? "▲" : "▼"}</span>
+            </div>
+            {showStretch && (
+              <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+                {day.stretch.map((s, i) => (
+                  <span key={i} style={{ background: "#E8F5E9", color: "#2E7D32", borderRadius: 20, padding: "5px 14px", fontSize: 12 }}>{s}</span>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (activeMealDay !== null) {
+    const dateKey = activeMealDay;
+    const totalCal = meals.reduce((acc, m) => {
+      return acc + m.options.reduce((a, opt, i) => getMealLog(dateKey, m.id, i) ? a + opt.cal : a, 0);
+    }, 0);
+    return (
+      <div style={styles.app}>
+        <div style={{ background: BROWN, color: WHITE, padding: "20px 20px 16px", position: "sticky", top: 0, zIndex: 100 }}>
+          <button style={{ ...styles.backBtn, color: "rgba(255,255,255,0.8)" }} onClick={() => setActiveMealDay(null)}>← رجوع</button>
+          <div style={{ fontSize: 20, fontWeight: "bold" }}>🥗 خطة الأكل</div>
+          <div style={{ fontSize: 13, opacity: 0.8 }}>{dateKey}</div>
+        </div>
+        <div style={styles.body}>
+          <div style={{ display: "flex", gap: 10, marginBottom: 16 }}>
+            <div style={{ ...styles.statBox, background: BROWN, color: WHITE }}>
+              <div style={{ ...styles.statNum, color: WHITE }}>{totalCal}</div>
+              <div style={{ ...styles.statLabel, color: "rgba(255,255,255,0.8)" }}>سعرات</div>
+            </div>
+          </div>
+          {meals.map(meal => (
+            <div key={meal.id} style={styles.mealCard}>
+              <div style={styles.mealHeader}>
+                <span style={{ fontSize: 15, fontWeight: "bold" }}>{meal.emoji} {meal.title}</span>
+                <span style={{ fontSize: 12, opacity: 0.8 }}>{meal.titleEn}</span>
+              </div>
+              <div style={styles.mealBody}>
+                {meal.options.map((opt, optIdx) => {
+                  const done = getMealLog(dateKey, meal.id, optIdx);
+                  return (
+                    <div key={optIdx} style={{ ...styles.optionRow, opacity: done ? 1 : 0.75, borderBottom: optIdx === meal.options.length - 1 ? "none" : `1px solid ${BEIGE_DARK}` }}>
+                      <div style={{ flex: 1 }}>
+                        <div style={{ fontSize: 13, fontWeight: "bold", color: BROWN, marginBottom: 4 }}>{opt.label}</div>
+                        <div style={{ fontSize: 12, color: BROWN_MED, marginBottom: 8, lineHeight: 1.5 }}>{opt.items}</div>
+                        <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+                          <span style={styles.macroChip("#E57373")}>{opt.cal} سعر</span>
+                          <span style={styles.macroChip("#81C784")}>كارب {opt.carb}g</span>
+                          <span style={styles.macroChip("#64B5F6")}>بروتين {opt.prot}g</span>
+                          <span style={styles.macroChip("#FFB74D")}>دهون {opt.fat}g</span>
+                        </div>
+                      </div>
+                      <button
+                        onClick={() => toggleMeal(dateKey, meal.id, optIdx)}
+                        style={{ marginRight: 12, width: 36, height: 36, borderRadius: "50%", border: `2px solid ${done ? GREEN : BEIGE_DARK}`, background: done ? "#E8F5E9" : BEIGE, fontSize: 18, cursor: "pointer", flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center" }}
+                      >
+                        {done ? "✅" : "○"}
+                      </button>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          ))}
+          <div style={{ fontSize: 11, color: BROWN_MED, textAlign: "center", marginTop: 8 }}>
+            * قياس الطعام بعد الطهي &nbsp;|&nbsp; (Raw) = قبل الطهي
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div style={styles.app}>
+      <div style={styles.header}>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
+          <div>
+            <div style={styles.logo}>WADHA'S PROGRAM</div>
+            <div style={styles.logoSub}>SMA FIT — Fitness Tracker</div>
+          </div>
+          <div style={{ textAlign: "left", fontSize: 11, opacity: 0.7 }}>{today}</div>
+        </div>
+        <div style={styles.tabs}>
+          {[["home", "🏠 الرئيسية"], ["workout", "🏋️ التمارين"], ["meals", "🥗 الأكل"], ["progress", "📊 التقدم"], ["measurements", "⚖️ القياسات"]].map(([id, label]) => (
+            <button key={id} style={styles.tab(tab === id)} onClick={() => setTab(id)}>{label}</button>
+          ))}
+        </div>
+      </div>
+
+      <div style={styles.body}>
+
+        {tab === "home" && (
+          <>
+            <div style={{ display: "flex", gap: 10, marginBottom: 16 }}>
+              <div style={styles.statBox}>
+                <div style={styles.statNum}>{totalCompleted}</div>
+                <div style={styles.statLabel}>تمرين مكتمل</div>
+              </div>
+              <div style={styles.statBox}>
+                <div style={styles.statNum}>{Math.round(totalCompleted / totalPossible * 100)}%</div>
+                <div style={styles.statLabel}>نسبة الإنجاز</div>
+              </div>
+              <div style={styles.statBox}>
+                <div style={styles.statNum}>{weeks.filter(w => w.weight).length}</div>
+                <div style={styles.statLabel}>أسبوع مسجّل</div>
+              </div>
+            </div>
+
+            <div style={styles.card}>
+              <div style={styles.sectionTitle}>📅 جدول التمارين</div>
+              {workoutDays.map((day, i) => (
+                <div key={i} style={styles.dayCard(day.color)} onClick={() => setActiveDay(i)}>
+                  <div>
+                    <div style={styles.dayTitle}>{day.emoji} {day.title}</div>
+                    <div style={styles.daySubtitle}>{day.titleAr}</div>
+                  </div>
+                  <span style={{ fontSize: 22 }}>←</span>
+                </div>
+              ))}
+            </div>
+
+            <div style={styles.card}>
+              <div style={styles.sectionTitle}>🥗 أكل اليوم</div>
+              <button
+                style={{ ...styles.pillBtn(true, BROWN), width: "100%", padding: "12px", fontSize: 14 }}
+                onClick={() => setActiveMealDay(today)}
+              >
+                فتح خطة أكل اليوم ←
+              </button>
+            </div>
+          </>
+        )}
+
+        {tab === "workout" && (
+          <div style={styles.card}>
+            <div style={styles.sectionTitle}>🏋️ التمارين</div>
+            {workoutDays.map((day, i) => (
+              <div key={i} style={styles.dayCard(day.color)} onClick={() => setActiveDay(i)}>
+                <div>
+                  <div style={styles.dayTitle}>{day.emoji} {day.title}</div>
+                  <div style={styles.daySubtitle}>{day.titleAr} — {day.exercises.length} تمارين</div>
+                </div>
+                <span style={{ fontSize: 22 }}>←</span>
+              </div>
+            ))}
+          </div>
+        )}
+
+        {tab === "meals" && (
+          <div style={styles.card}>
+            <div style={styles.sectionTitle}>🥗 خطة الأكل</div>
+            <p style={{ fontSize: 13, color: BROWN_MED, marginBottom: 16 }}>اختاري يوم تسجلين فيه وجباتك:</p>
+            <div style={{ marginBottom: 14 }}>
+              <div style={{ fontSize: 12, color: BROWN_MED, marginBottom: 6 }}>تاريخ اليوم</div>
+              <div style={{ display: "flex", gap: 10 }}>
+                <input
+                  style={{ ...styles.input, flex: 1 }}
+                  placeholder="مثال: الأحد 17 مايو"
+                  id="mealDateInput"
+                />
+                <button
+                  style={styles.pillBtn(true, BROWN)}
+                  onClick={() => {
+                    const val = document.getElementById("mealDateInput").value || today;
+                    setActiveMealDay(val);
+                  }}
+                >فتح ←</button>
+              </div>
+            </div>
+            <button style={{ ...styles.pillBtn(true, BROWN), width: "100%", padding: 12 }} onClick={() => setActiveMealDay(today)}>
+              اليوم ←
+            </button>
+            <div style={{ marginTop: 20 }}>
+              <div style={{ fontSize: 14, fontWeight: "bold", color: BROWN, marginBottom: 12 }}>📋 ملخص الماكرو اليومي التقريبي</div>
+              <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+                {[["~1,010 kcal", "#E57373", "سعرات"], ["~125g", "#81C784", "كارب"], ["~102g", "#64B5F6", "بروتين"], ["~27g", "#FFB74D", "دهون"]].map(([val, col, label]) => (
+                  <div key={label} style={{ flex: 1, minWidth: 70, background: col, borderRadius: 10, padding: "10px 8px", textAlign: "center" }}>
+                    <div style={{ fontSize: 15, fontWeight: "bold", color: WHITE }}>{val}</div>
+                    <div style={{ fontSize: 11, color: "rgba(255,255,255,0.85)" }}>{label}</div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {tab === "progress" && (
+          <div style={styles.card}>
+            <div style={styles.sectionTitle}>📊 التقدم الأسبوعي</div>
+            <div style={{ fontSize: 12, color: BROWN_MED, marginBottom: 4 }}>اضغطي على الدوائر: مرة = ✅ مرتين = ❌</div>
+            <div style={{ display: "grid", gridTemplateColumns: "60px 1fr 32px 32px 32px 32px 60px", gap: 6, marginBottom: 8, padding: "0 4px" }}>
+              {["الأسبوع", "التاريخ", "١", "٢", "٣", "٤", "الوزن"].map(h => (
+                <div key={h} style={{ fontSize: 11, fontWeight: "bold", color: BROWN_MED, textAlign: "center" }}>{h}</div>
+              ))}
+            </div>
+            {weeks.map((wk, i) => (
+              <div key={i} style={{ display: "grid", gridTemplateColumns: "60px 1fr 32px 32px 32px 32px 60px", gap: 6, alignItems: "center", padding: "6px 4px", borderBottom: `1px solid ${BEIGE_DARK}` }}>
+                <div style={{ fontSize: 12, fontWeight: "bold", color: BROWN, textAlign: "center" }}>أ{i + 1}</div>
+                <input style={{ ...styles.input, fontSize: 11, padding: "4px 6px" }} value={wk.date} placeholder="التاريخ" onChange={e => updateWeek(i, "date", e.target.value)} />
+                {[1, 2, 3, 4].map(d => (
+                  <div key={d} onClick={() => toggleDay(i, d)} style={styles.dayDot(wk.days[d])}>
+                    {wk.days[d] === true ? "✅" : wk.days[d] === false ? "❌" : <span style={{ fontSize: 10, color: BROWN_MED }}>{d}</span>}
+                  </div>
+                ))}
+                <input style={{ ...styles.input, fontSize: 11, padding: "4px 6px", textAlign: "center" }} value={wk.weight} placeholder="kg" onChange={e => updateWeek(i, "weight", e.target.value)} />
+              </div>
+            ))}
+            <div style={{ marginTop: 16, padding: "14px", background: BEIGE, borderRadius: 10 }}>
+              <div style={{ fontSize: 14, fontWeight: "bold", color: BROWN, marginBottom: 8 }}>الملخص</div>
+              <div style={{ display: "flex", gap: 10 }}>
+                <div style={styles.statBox}>
+                  <div style={styles.statNum}>{totalCompleted}</div>
+                  <div style={styles.statLabel}>تمرين ✅</div>
+                </div>
+                <div style={styles.statBox}>
+                  <div style={styles.statNum}>{weeks.reduce((a, w) => a + Object.values(w.days).filter(v => v === false).length, 0)}</div>
+                  <div style={styles.statLabel}>فائت ❌</div>
+                </div>
+                <div style={styles.statBox}>
+                  <div style={styles.statNum}>{Math.round(totalCompleted / totalPossible * 100)}%</div>
+                  <div style={styles.statLabel}>إنجاز</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {tab === "measurements" && (
+          <div style={styles.card}>
+            <div style={styles.sectionTitle}>⚖️ القياسات الأسبوعية</div>
+            <div style={{ display: "grid", gridTemplateColumns: "50px 70px 60px 60px 60px 60px", gap: 6, marginBottom: 8 }}>
+              {["أسبوع", "وزن\n(كغ)", "خصر\n(سم)", "أرداف\n(سم)", "فخذ\n(سم)", "ذراع\n(سم)"].map(h => (
+                <div key={h} style={{ fontSize: 10, fontWeight: "bold", color: BROWN_MED, textAlign: "center", lineHeight: 1.3 }}>{h}</div>
+              ))}
+            </div>
+            {measurements.map((m, i) => (
+              <div key={i} style={{ display: "grid", gridTemplateColumns: "50px 70px 60px 60px 60px 60px", gap: 6, alignItems: "center", padding: "5px 0", borderBottom: `1px solid ${BEIGE_DARK}` }}>
+                <div style={{ fontSize: 12, fontWeight: "bold", color: BROWN, textAlign: "center" }}>أ{i + 1}</div>
+                {["weight", "waist", "hip", "thigh", "arm"].map(f => (
+                  <input key={f} style={{ ...styles.input, fontSize: 11, padding: "4px 4px", textAlign: "center" }} value={m[f] || ""} placeholder="-" onChange={e => updateMeasurement(i, f, e.target.value)} />
+                ))}
+              </div>
+            ))}
+            {measurements.some(m => m.weight) && (
+              <div style={{ marginTop: 16, padding: 14, background: BEIGE, borderRadius: 10 }}>
+                <div style={{ fontSize: 13, fontWeight: "bold", color: BROWN, marginBottom: 6 }}>الفرق من البداية:</div>
+                {(() => {
+                  const first = measurements.find(m => m.weight);
+                  const last = [...measurements].reverse().find(m => m.weight);
+                  if (!first || first === last) return <div style={{ fontSize: 12, color: BROWN_MED }}>سجلي أكثر من أسبوع لتشوفي الفرق</div>;
+                  const diff = parseFloat(last.weight) - parseFloat(first.weight);
+                  return (
+                    <div style={{ fontSize: 20, fontWeight: "bold", color: diff <= 0 ? GREEN : RED }}>
+                      {diff > 0 ? "+" : ""}{diff.toFixed(1)} كغ
+                    </div>
+                  );
+                })()}
+              </div>
+            )}
+          </div>
+        )}
+
+      </div>
+    </div>
+  );
+}
+
+
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<App />);
+  </script>
+</body>
+</html>
